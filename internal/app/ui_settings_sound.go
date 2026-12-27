@@ -658,6 +658,9 @@ func (a *app) settingsPlaybackPage(k *settingsKit) {
 		}
 	})
 	k.group("播放方式", func() {
+		k.row("启动时自动播放", "打开 Cloudy 后，继续播放上次停下的歌曲；没有上次播放的内容时不播放", func() {
+			k.toggle("autoplay", "启动时自动播放", &s.Autoplay, false, nil)
+		})
 		k.row("单击歌曲时", "替换列表：播放这首歌所在的整个列表；插播：这首歌插到正在播放的歌后面马上播放，原来的列表不变。搜索结果里的歌总是插播，页头的「播放全部」总是替换列表", func() {
 
 			k.pickIndex("click-adds", "单击歌曲时", func() int { return int(b2f(s.ClickAdds)) }, func(i int) {

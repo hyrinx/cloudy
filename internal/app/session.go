@@ -204,4 +204,7 @@ func (a *app) restoreSession() {
 	if s.Radio != "" && a.pl.Current() != nil {
 		a.pl.AttachRadio(s.Radio, a.radioFeed(s.Radio))
 	}
+	if a.settings.Autoplay {
+		a.pl.TogglePlay()
+	}
 }

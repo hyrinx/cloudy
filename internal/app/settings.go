@@ -357,6 +357,9 @@ type settings struct {
 	// queue left as it was, instead of the list becoming the queue. Search
 	// always adds, whatever this says.
 	ClickAdds bool `json:"clickAdds,omitempty"`
+	// Autoplay starts the queue restored from the last run when Cloudy opens.
+	// With nothing to restore it leaves playback alone.
+	Autoplay bool `json:"autoplay,omitempty"`
 	// HotComments shows a song's hot comments in its quiet parts, in
 	// place of the lyrics (quietComment): the listener turns it on.
 	HotComments bool `json:"hotComments"`
