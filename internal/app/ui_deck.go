@@ -66,8 +66,8 @@ type deckState struct {
 	pullSpeed         float32
 	// The front page was let go of, pulled: the release is no click.
 	let bool
-	// The wheel's vertical travel toward another flip, positive for the
-	// page after this one and negative for the one before.
+	// The wheel's vertical travel toward a flip, positive for the page after
+	// this one and negative for the one before.
 	wheel float32
 
 	// The lift by itself that shows the calendar flips, and the word with
@@ -185,8 +185,10 @@ func (a *app) deckBack(order []deckPage) {
 
 // deckWheel turns the calendar under the pointer. A wheel notch turns a
 // page at once; a touchpad's finer distances gather into a notch, and its
-// momentum is taken without turning more pages. Nothing is taken while
-// there is only one page, or when the scroll goes sideways.
+// momentum is taken without turning more pages. A flip already under way
+// finishes on its own: more scrolling waits for it without leaving turns
+// for after the wheel stops. Nothing is taken while there is only one
+// page, or when the scroll goes sideways.
 func (a *app) deckWheel(ev ui.ScrollEvent, pages []deckPage) bool {
 	if len(pages) < 2 || ev.Mods != 0 {
 		return false
@@ -196,7 +198,7 @@ func (a *app) deckWheel(ev ui.ScrollEvent, pages []deckPage) bool {
 		return false
 	}
 	d := &a.deck
-	if d.targeting || ev.Momentum {
+	if d.flipping || d.targeting || ev.Momentum {
 		return true
 	}
 	if d.wheel != 0 && (d.wheel > 0) != (dy > 0) {
@@ -209,28 +211,14 @@ func (a *app) deckWheel(ev ui.ScrollEvent, pages []deckPage) bool {
 	} else {
 		d.wheel -= deckWheelStep
 	}
-	most := float32(deckWheelStep * int(deckPageCount))
-	d.wheel = min(most, max(-most, d.wheel))
-	a.deckWheelTurn(pages)
-	return true
-}
-
-// deckWheelTurn takes the pages the gathered wheel travel asks for. Upward
-// turns are immediate; downward ones follow each flip that is under way.
-func (a *app) deckWheelTurn(pages []deckPage) {
-	d := &a.deck
-	if len(pages) < 2 || d.flipping || d.targeting {
-		return
-	}
 	if d.wheel >= deckWheelStep {
-		d.wheel -= deckWheelStep
+		d.wheel = 0
 		a.deckNext(a.deckOrder(pages))
-		return
-	}
-	for d.wheel <= -deckWheelStep {
-		d.wheel += deckWheelStep
+	} else if d.wheel <= -deckWheelStep {
+		d.wheel = 0
 		a.deckBack(a.deckOrder(pages))
 	}
+	return true
 }
 
 // deckLearned notes that the listener flipped a page, who needs showing
@@ -469,7 +457,6 @@ func (a *app) deckCalendar(pages []deckPage) {
 		shows[pg].Jump(0)
 		shows[pg].Set(1)
 		d.lifts[pg].Jump(0)
-		a.deckWheelTurn(pages)
 		a.redraw()
 	})
 	// On to a bookmark's page, a page at a time.
