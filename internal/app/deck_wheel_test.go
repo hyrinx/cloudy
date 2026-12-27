@@ -43,8 +43,8 @@ func TestCalendarWheelFlips(t *testing.T) {
 		tt.Wheel(at, 0, dy, false, 0)
 	}
 
-	// A quick turn gathers three pages: this one goes, and the next two
-	// follow as it comes down.
+	// A notch turns the page. More scrolling while that page is still in
+	// motion waits for it and leaves no turn to start after the wheel stops.
 	at1 := at("翻到风格推荐")
 	wheel(at1, 100)
 	if !a.deck.flipping || a.deck.front != deckStyle {
@@ -59,8 +59,8 @@ func TestCalendarWheelFlips(t *testing.T) {
 			turns, was = turns+1, a.deck.front
 		}
 	}
-	if a.deck.flipping || a.deck.front != deckStyle || turns != 2 {
-		t.Fatalf("three notches down turned %d more pages to %v, flipping %v", turns, a.deck.front, a.deck.flipping)
+	if a.deck.flipping || a.deck.front != deckStyle || turns != 0 {
+		t.Fatalf("scrolling during a flip left %d pages turning afterward, front %v, flipping %v", turns, a.deck.front, a.deck.flipping)
 	}
 	if y := a.pageScroll.Y(); y != 0 {
 		t.Fatalf("the wheel over the calendar scrolled the home page to %v", y)
