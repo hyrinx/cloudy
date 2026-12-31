@@ -147,6 +147,9 @@ type automationResponse struct {
 	State    *automationState `json:"state,omitempty"`
 	UI       *drive.Result    `json:"ui,omitempty"`
 	PNG      []byte           `json:"png,omitempty"`
+	// Levels is the audio_levels answer: the spectrum of what plays now, 24 bands from low to high, 0 to 1.
+	// It is left out while nothing plays.
+	Levels []float32 `json:"levels,omitempty"`
 }
 
 // automationApp tells the MCP server which Cloudy it reached.
@@ -331,6 +334,13 @@ func (a *app) automate(req automationRequest) (resp automationResponse, err erro
 			err = nil
 		case "state":
 			err = nil
+		case "audio_levels":
+			// A small read-only answer for visualizers: no state is built, and nothing is driven.
+			if lv, live := a.pl.Levels(); live {
+				resp.Levels = lv[:]
+			}
+			err = nil
+			return
 		case "quit":
 			if !isolatedProfile {
 				err = errors.New("only an isolated profile quits through automation")
